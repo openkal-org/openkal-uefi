@@ -15,6 +15,7 @@
 #include <openkal/memory.h>
 #include <openkal/process.h>
 #include <openkal/stream.h>
+#include <openkal/version.h>
 
 namespace {
 kal_uintptr length(const char* s) {
@@ -85,7 +86,7 @@ int start(const char* const* argv, kal_uintptr argc, const char* const* envp, ka
                                     const_cast<const char**>(envp), elens, envc, &streams, &p);
     if (e != kal_ok) return e;
     const int w = kal_process_wait(p, status, terminated);
-    kal_process_close(p);
+    kal_close(kal_handle{KAL_KIND_PROCESS, (p).h});
     return w;
 }
 
@@ -130,8 +131,8 @@ int errand(const char* what) {
         if (!same(name, n, "/okp")) return 2;
         kal_file f{};
         if (kal_fs_open(d, "here.txt", 8, KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_TRUNCATE, &f) != kal_ok) return 3;
-        kal_stream_write(kal_fs_stream(f), "here", 4);
-        kal_fs_close_file(f);
+        kal_stream_write(kal_stream_of(kal_handle{KAL_KIND_FILE, f.h}), "here", 4);
+        kal_close(kal_handle{KAL_KIND_FILE, (f).h});
         return 5;
     }
     if (same(what, length(what), "economy")) return kal_env_resources() == KAL_RESOURCES_ECONOMY ? 6 : 1;
@@ -160,7 +161,7 @@ int main(int, char**, char**) {
     say("openkal-uefi: starts, as ");
     say(kSelf);
     say("\n");
-    const kal_uintptr props = kal_process_props();
+    const kal_uintptr props = kal_props(KAL_IFACE_PROCESS);
     check((props & KAL_PROCESS_PROP_RUNS_TO_END) && !(props & KAL_PROCESS_PROP_TERMINATE),
           "a started program runs to its end first, and none is left to end");
     const kal_dir r = root();
@@ -212,7 +213,7 @@ int main(int, char**, char**) {
     info.self_size = sizeof info;
     check(kal_fs_info(okp, "here.txt", 8, 0, KAL_INFO_KIND, &info) == kal_ok && info.kind == kal_node_file,
           "the file the copy wrote beneath its directory is there");
-    kal_fs_close_dir(okp);
+    kal_close(kal_handle{KAL_KIND_DIR, (okp).h});
 
     const char* economy_argv[] = {kSelf, "economy"};
     check(start(economy_argv, 2, nullptr, 0, r, KAL_SPAWN_RESOURCES_ECONOMY, &status, &terminated) == kal_ok
@@ -238,8 +239,8 @@ int main(int, char**, char**) {
           "a directory is kal_err_is_directory");
     kal_file f{};
     if (kal_fs_open(r, "text.efi", 8, KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_TRUNCATE, &f) == kal_ok) {
-        kal_stream_write(kal_fs_stream(f), "not a program\n", 14);
-        kal_fs_close_file(f);
+        kal_stream_write(kal_stream_of(kal_handle{KAL_KIND_FILE, f.h}), "not a program\n", 14);
+        kal_close(kal_handle{KAL_KIND_FILE, (f).h});
     }
     check(kal_process_spawn(&how, "text.efi", 8, none_argv, none_len, 1, nullptr, nullptr, 0, &inherit, &p)
               == kal_err_not_program,

@@ -12,13 +12,25 @@ application is written in C++23 with `import std`:
 
 ```toml
 [target.x86_64-uefi]
-platform = "openkal-platform@0.32.0"
+platform = "openkal-platform@0.33.0"
 ```
 
 ```sh
 mcpp build --target x86_64-uefi      # hello.efi: PE32+, subsystem EFI application
 mcpp run   --target x86_64-uefi      # booted by dirun under QEMU with xim's OVMF
 ```
+
+
+## What 0.14.0 changes (openkal 0.27)
+
+openkal 0.27 converges the surface (its `docs/model.md` is the model, `docs/migration/0.27.md` the
+names), and this implementation follows it: what it provided behaves as before under the new names, and what is
+new is stated here. `src/general.cpp` holds the
+general operations: `kal_close` and `kal_stream_of` dispatch on a handle's kind, `kal_props` on an
+interface's position, to the unit that implements each. What 0.26.3 added to `openkal.process` and this
+implementation does not claim --- the terminal's foreground --- is refused with `kal_err_not_supported`. A file with no name (`KAL_OPEN_ANONYMOUS`) is a new file in the directory the caller holds, deleted
+when its handle is released (`EFI_FILE_PROTOCOL.Delete`): the firmware has no memory a handle reaches
+without a name.
 
 ## Two arrangements
 
@@ -256,5 +268,5 @@ with `chdir`, starts itself by `posix_spawn` with `a b` and an empty argument,
 and reads the copy's status 3 with `waitpid`; `posix_spawn` of an absent name is
 `ENOENT`.
 
-[kal]: https://github.com/mcpplibs/openkal
-[plat]: https://github.com/mcpplibs/openkal-platform
+[kal]: https://github.com/openkal-org/openkal
+[plat]: https://github.com/openkal-org/openkal-platform

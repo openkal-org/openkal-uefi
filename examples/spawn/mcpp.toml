@@ -7,8 +7,8 @@ kind = "bin"
 main = "src/main.c"
 
 [dependencies]
-openkal = "^0.26.0"
+openkal = "^0.27.0"
 openkal-uefi = { path = "../..", override = true }
 
 [target.x86_64-uefi]
-platform = "openkal-platform@0.31.2"
+platform = { name = "openkal-platform", git = "https://github.com/openkal-org/openkal-platform.git", branch = "eco/converge" }   # "openkal-platform@0.33.0" once released
