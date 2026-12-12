@@ -265,5 +265,5 @@ with `chdir`, starts itself by `posix_spawn` with `a b` and an empty argument,
 and reads the copy's status 3 with `waitpid`; `posix_spawn` of an absent name is
 `ENOENT`.
 
-[kal]: https://github.com/mcpplibs/openkal
-[plat]: https://github.com/mcpplibs/openkal-platform
+[kal]: https://github.com/openkal-org/openkal
+[plat]: https://github.com/openkal-org/openkal-platform

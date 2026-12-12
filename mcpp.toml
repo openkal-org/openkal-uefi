@@ -29,7 +29,7 @@ license     = "Apache-2.0"
 # of them by name.
 provides    = ["mcpp:kernel-abi=openkal"]
 authors     = ["mcpplibs"]
-repo        = "https://github.com/mcpplibs/openkal-uefi"
+repo        = "https://github.com/openkal-org/openkal-uefi"
 
 # The interfaces this implementation provides, which `kal_interfaces()' answers too
 # (src/version.cpp). 0.9.0 stated the list as a key of [package], where the engine does not read
@@ -41,7 +41,7 @@ provides-interfaces = ["openkal.abort", "openkal.env", "openkal.exec", "openkal.
 
 [dependencies]
 # openkal 0.27, the converged surface (clause 8: every patch release of the minor version).
-openkal = { git = "https://github.com/mcpplibs/openkal.git", branch = "eco/converge" }   # "^0.27.0" once released
+openkal = { git = "https://github.com/openkal-org/openkal.git", branch = "eco/converge" }   # "^0.27.0" once released
 
 # The program's entry belongs to this implementation in both arrangements. With
 # no C library it runs the image's initialisers and calls `main`; `standalone`
