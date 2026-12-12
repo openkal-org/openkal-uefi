@@ -15,6 +15,7 @@
 #include <openkal/memory.h>
 #include <openkal/process.h>
 #include <openkal/stream.h>
+#include <openkal/version.h>
 
 namespace {
 kal_uintptr length(const char* s) {
@@ -160,7 +161,7 @@ int main(int, char**, char**) {
     say("openkal-uefi: starts, as ");
     say(kSelf);
     say("\n");
-    const kal_uintptr props = kal_process_props();
+    const kal_uintptr props = kal_props(KAL_IFACE_PROCESS);
     check((props & KAL_PROCESS_PROP_RUNS_TO_END) && !(props & KAL_PROCESS_PROP_TERMINATE),
           "a started program runs to its end first, and none is left to end");
     const kal_dir r = root();
