@@ -130,7 +130,7 @@ int errand(const char* what) {
         if (!same(name, n, "/okp")) return 2;
         kal_file f{};
         if (kal_fs_open(d, "here.txt", 8, KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_TRUNCATE, &f) != kal_ok) return 3;
-        kal_stream_write(kal_fs_stream(f), "here", 4);
+        kal_stream_write(kal_stream_of(kal_handle{KAL_KIND_FILE, f.h}), "here", 4);
         kal_close(kal_handle{KAL_KIND_FILE, (f).h});
         return 5;
     }
@@ -238,7 +238,7 @@ int main(int, char**, char**) {
           "a directory is kal_err_is_directory");
     kal_file f{};
     if (kal_fs_open(r, "text.efi", 8, KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_TRUNCATE, &f) == kal_ok) {
-        kal_stream_write(kal_fs_stream(f), "not a program\n", 14);
+        kal_stream_write(kal_stream_of(kal_handle{KAL_KIND_FILE, f.h}), "not a program\n", 14);
         kal_close(kal_handle{KAL_KIND_FILE, (f).h});
     }
     check(kal_process_spawn(&how, "text.efi", 8, none_argv, none_len, 1, nullptr, nullptr, 0, &inherit, &p)

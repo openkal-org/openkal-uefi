@@ -78,7 +78,7 @@ bool put(kal_dir d, const char* name, const char* text) {
     kal_file f{};
     const kal_uintptr how = (kal::fs::open::write | kal::fs::open::create | kal::fs::open::truncate).bits;
     if (kal_fs_open(d, name, length(name), how, &f) != kal_ok) return false;
-    const bool ok = kal_stream_write(kal_fs_stream(f), text, length(text)) == static_cast<kal_intptr>(length(text));
+    const bool ok = kal_stream_write(kal::fs::stream_of(f), text, length(text)) == static_cast<kal_intptr>(length(text));
     kal::fs::close(f);
     return ok;
 }
@@ -89,7 +89,7 @@ bool holds(kal_dir d, const char* name, const char* text) {
     char buf[128];
     kal_uintptr got = 0;
     for (;;) {
-        const kal_intptr r = kal_stream_read(kal_fs_stream(f), buf + got, sizeof buf - got);
+        const kal_intptr r = kal_stream_read(kal::fs::stream_of(f), buf + got, sizeof buf - got);
         if (r <= 0) break;
         got += static_cast<kal_uintptr>(r);
     }
@@ -106,7 +106,7 @@ void read_the_volume(kal_dir root, const char* own_image, const char* listed, in
     char mz[2] = {};
     const bool opened = kal_fs_open(root, own_image, length(own_image), kal::fs::open::read.bits, &f) == kal_ok;
     if (opened) {
-        kal_stream_read(kal_fs_stream(f), mz, 2);
+        kal_stream_read(kal::fs::stream_of(f), mz, 2);
         kal::fs::close(f);
     }
     check(opened && mz[0] == 'M' && mz[1] == 'Z', "the program's own image is read from its volume");

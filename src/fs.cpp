@@ -481,6 +481,35 @@ int kal_fs_open_dir(kal_dir base, const char* name, kal_uintptr len, kal_dir* ou
 }
 
 int kal_fs_open(kal_dir base, const char* name, kal_uintptr len, kal_uintptr flags, kal_file* out) {
+    // A FILE WITH NO NAME (openkal 0.27, clause 7.23). The firmware has no memory a handle reaches
+    // without a name, and runs one program at a time: the file is a new file in the directory the
+    // caller holds, deleted when its handle is released (EFI_FILE_PROTOCOL.Delete).
+    if (flags & KAL_OPEN_ANONYMOUS) {
+        node* d = take(base.h, kDir);
+        if (!d || !out || len != 0 || (flags & ~(KAL_OPEN_ANONYMOUS | KAL_OPEN_READ | KAL_OPEN_WRITE)))
+            return kal_err_invalid;
+        static unsigned serial = 0;
+        for (int attempt = 0; attempt < 64; ++attempt) {
+            char tmp[32] = "openkal-";
+            unsigned at = 8, v = serial++;
+            char digits[12]; unsigned k = 0;
+            do { digits[k++] = static_cast<char>('0' + v % 10); v /= 10; } while (v);
+            while (k) tmp[at++] = digits[--k];
+            for (const char* e = ".tmp"; *e; ++e) tmp[at++] = *e;
+            tmp[at] = 0;
+            const name16 n(tmp, at);
+            efi_file_protocol* f = nullptr;
+            if (open_beneath(d, n, EFI_FILE_MODE_READ, 0, &f) == EFI_SUCCESS) { f->close(f); continue; }
+            const efi_status s = open_beneath(d, n, EFI_FILE_MODE_READ | EFI_FILE_MODE_WRITE | EFI_FILE_MODE_CREATE, 0, &f);
+            if (s != EFI_SUCCESS) return error_of(s);
+            const kal_uintptr h = issue(kFile, f);
+            if (!h) { f->remove(f); return kal_err_no_memory; }
+            take(h, kFile)->flags = KAL_OPEN_ANONYMOUS | KAL_OPEN_READ | KAL_OPEN_WRITE;
+            *out = kal_file{h};
+            return kal_ok;
+        }
+        return kal_err_exists;
+    }
     node* d = take(base.h, kDir);
     const name16 n(name, len);
     constexpr kal_uintptr known = KAL_OPEN_READ | KAL_OPEN_WRITE | KAL_OPEN_CREATE | KAL_OPEN_EXCLUSIVE |
@@ -535,7 +564,9 @@ void okuefi_fs_close_dir(kal_dir d) {
 void okuefi_fs_close_file(kal_file file) {
     node* n = take(file.h, kFile);
     if (!n) return;
-    n->f->close(n->f);
+    // A file with no name ends with its handle: Delete closes the handle and removes the file.
+    if (n->flags & KAL_OPEN_ANONYMOUS) n->f->remove(n->f);
+    else n->f->close(n->f);
     retire(*n);
 }
 
